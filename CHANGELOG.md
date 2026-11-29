@@ -55,6 +55,7 @@ All notable changes to this project will be documented in this file.
 
 - *(packaging)* Build wheels against RDKit 2026.9.2 - ([93d446c](https://github.com/Carlssonlab/MolSanitizer/commit/93d446c29dda0eccb97841ba42cf4e1960124f71))
 - Ignore the local dev directory - ([d79e3b6](https://github.com/Carlssonlab/MolSanitizer/commit/d79e3b6529d8fab9df0bdd14e4fe2ef4fd58fc6e))
+- No longer support Mac x86 due to no RDKit builds ([e3f346f](https://github.com/Carlssonlab/MolSanitizer/pull/118/changes/e3f346f8daa42651e595d2979b41e7f620c1fb19))
 
 ## [0.8.0] - 2026-11-09
 

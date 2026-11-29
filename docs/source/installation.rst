@@ -39,7 +39,7 @@ extension built against RDKit ``>=2026.09``. The log line
      - 3.10–3.12
      - 2025.9.1–2026.3.6
      - Not applicable
-   * - macOS 14, 15 (x64 and ARM64)
+   * - macOS 14, 15 (ARM64)
      - 3.10–3.14
      - 2025.9.1
      - Not applicable
