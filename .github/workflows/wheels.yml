@@ -66,8 +66,7 @@ jobs:
           set -euo pipefail
           linux='[{"key":"linux-x86_64","arch":"x86_64","runner":"ubuntu-latest","image":"quay.io/pypa/manylinux_2_28_x86_64"},
                   {"key":"linux-aarch64","arch":"aarch64","runner":"ubuntu-24.04-arm","image":"quay.io/pypa/manylinux_2_28_aarch64"}]'
-          macos='[{"key":"macos-arm64","arch":"arm64","runner":"macos-15"},
-                  {"key":"macos-x86_64","arch":"x86_64","runner":"macos-15-intel"}]'
+          macos='[{"key":"macos-arm64","arch":"arm64","runner":"macos-15"}]'
           windows='[{"key":"windows-x64","runner":"windows-latest"}]'
           pythons='["3.10","3.11","3.12","3.13","3.14"]'
           if [ "$CHEAP" = true ]; then
