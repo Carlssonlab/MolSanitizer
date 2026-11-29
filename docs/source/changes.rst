@@ -3,6 +3,119 @@ Changelog
 
 All notable changes to this project will be documented in this file.
 
+[0.8.1] - 2026-11-29
+--------------------
+
+🚀 Features
+~~~~~~~~~~~
+
+- *(batch)* Enhance memory handling and add confirmation for large 3D
+  jobs -
+  (`dd31423 <https://github.com/Carlssonlab/MolSanitizer/commit/dd31423c257e38c538c47e1bfe2abecc5f9ec895>`__)
+- *(batch)* Add memory option for SLURM jobs and improve memory
+  handling. Handle #108 -
+  (`36ab3f7 <https://github.com/Carlssonlab/MolSanitizer/commit/36ab3f747c9a42b22b04218fdb22f04b69214b17>`__)
+- *(conformers)* Add opt-in ETKDGv4 embedding presets -
+  (`0a66ef8 <https://github.com/Carlssonlab/MolSanitizer/commit/0a66ef8d5efb71c39b5398fb135eef030948d8f3>`__)
+- –retry mode on msani_batch, resubmitting failed jobs with the
+  signature file \*.lock -
+  (`9bf205d <https://github.com/Carlssonlab/MolSanitizer/commit/9bf205d8baad30de55b163a0304b89eb8d9ff244>`__)
+- Add –embed-only to write the initial embedding of each ring
+  conformation -
+  (`a544046 <https://github.com/Carlssonlab/MolSanitizer/commit/a544046478818376749414763f1e9fabf1e711ec>`__)
+
+🐛 Bug Fixes
+~~~~~~~~~~~~
+
+- *(batch)* Keep a batch’s own memory request on –retry -
+  (`5049fe8 <https://github.com/Carlssonlab/MolSanitizer/commit/5049fe8e747ce21f4c61c7eee34174ac7e2cd4aa>`__)
+- *(batch)* Address re-review of –retry and the large 3D prompt -
+  (`759401c <https://github.com/Carlssonlab/MolSanitizer/commit/759401ca6ccb86c897b89f48fa8a33feb9655b87>`__)
+- *(conformers)* Restore a db2.tgz left truncated by a killed job -
+  (`b819e59 <https://github.com/Carlssonlab/MolSanitizer/commit/b819e5907feabe82e397ac309eb10037ff26c515>`__)
+- *(conformers)* Keep embedding timeouts reliable on a loaded machine -
+  (`69fb1c1 <https://github.com/Carlssonlab/MolSanitizer/commit/69fb1c19f462af7e09492b2180e8ab1409decc9d>`__)
+- *(conformers)* Fill hydroxyl budget from the cores actually found -
+  (`68d7fd2 <https://github.com/Carlssonlab/MolSanitizer/commit/68d7fd2c36b51ad63b3e610534639af330cc8676>`__)
+- *(conformers)* Correct sampling budgets and energy filtering -
+  (`6273d16 <https://github.com/Carlssonlab/MolSanitizer/commit/6273d168f757ecc0d9b616d16b2fd3417fa8cb5d>`__)
+- *(neutralizer)* Bound the rule loop, handle None input, extend
+  fragment tests -
+  (`67a8762 <https://github.com/Carlssonlab/MolSanitizer/commit/67a876202716a981dda032cc20a300315a44d5b5>`__)
+- *(neutralizer)* Fragment preservation during neutralization reactions.
+  The same as issue #75 -
+  (`be130bc <https://github.com/Carlssonlab/MolSanitizer/commit/be130bc6e79f4967a796ca0e650407c0a1c40b4f>`__)
+- *(packaging)* Leave ChemDraw support out of the RDKit SDK -
+  (`548f2d2 <https://github.com/Carlssonlab/MolSanitizer/commit/548f2d2aca97e58a18ec6d2f360ec4c301828c56>`__)
+- *(stereoisomers)* Require RDKit >= 2026.09 to build and address review
+  -
+  (`eb37ae5 <https://github.com/Carlssonlab/MolSanitizer/commit/eb37ae51684c646be8cef585617b413dd7d4b7b7>`__)
+- Share –numconfs over ring conformations instead of flooring at one -
+  (`b848a88 <https://github.com/Carlssonlab/MolSanitizer/commit/b848a88ecbd3ab0a33704169365d110061192f8c>`__)
+- Sample at least one conformer per ring conformation -
+  (`9e56fd7 <https://github.com/Carlssonlab/MolSanitizer/commit/9e56fd70601c9987b5c18028c67dde8380861b67>`__)
+- Fix argument_config.yaml template and docs: protlib/taulib keys, add
+  saltlib -
+  (`25f291a <https://github.com/Carlssonlab/MolSanitizer/commit/25f291abdf0f788be41025176f43107bad720166>`__)
+- Fixing typos in the salt_remover.txt -
+  (`1b45e4f <https://github.com/Carlssonlab/MolSanitizer/commit/1b45e4ff0db691efdd57ca516074da7ab898a3b6>`__)
+- Reach the conformer fallbacks when the ring sampler raises -
+  (`d826f06 <https://github.com/Carlssonlab/MolSanitizer/commit/d826f06fee8059f116f6b6904bb5f30afb45aa0c>`__)
+
+🚜 Refactor
+~~~~~~~~~~~
+
+- *(ionizer)* Slice rules at the first cached match, guard edge cases -
+  (`2bd931c <https://github.com/Carlssonlab/MolSanitizer/commit/2bd931ccdc67a8ab923f9104d2bdbc73d466ade3>`__)
+- *(multiprocessing)* Centralize multiprocessing context management -
+  (`1661c45 <https://github.com/Carlssonlab/MolSanitizer/commit/1661c455cffe2eb48228a2be7d0c082b340a6fb4>`__)
+- Rewriting the documenatation on customization -
+  (`e0c1a12 <https://github.com/Carlssonlab/MolSanitizer/commit/e0c1a124c37c58dfdf9cc8ffa649daec5f7b4737>`__)
+- Show –protlib, –taulib and their –create\_ options in the standard
+  help -
+  (`f262547 <https://github.com/Carlssonlab/MolSanitizer/commit/f262547a85e0c94ea86fe50c3a5793ceb0296a36>`__)
+- Add –saltlib and –create_saltlib to use a custom salt list -
+  (`ddb83b3 <https://github.com/Carlssonlab/MolSanitizer/commit/ddb83b32c3825bfb4f951158ca4560f698675aca>`__)
+
+📚 Documentation
+~~~~~~~~~~~~~~~~
+
+- Add documentations regarding customization capability. -
+  (`5c9d288 <https://github.com/Carlssonlab/MolSanitizer/commit/5c9d28819c77dbc8c31aa32b30b861e116d3477a>`__)
+
+⚡ Performance
+~~~~~~~~~~~~~~
+
+- *(conformers)* Accelerate torsion sampling and RMSD filtering -
+  (`79f439d <https://github.com/Carlssonlab/MolSanitizer/commit/79f439de4442a14dd5f5f488f129d7c2e3520905>`__)
+- *(ionizer)* Reuse cached rule matches when applying reactions -
+  (`64437a3 <https://github.com/Carlssonlab/MolSanitizer/commit/64437a32ba4227f3340e2a76dcf74d7302ea4aff>`__)
+- *(stereoisomers)* Skip non-embeddable isomers before embedding them -
+  (`3662d2b <https://github.com/Carlssonlab/MolSanitizer/commit/3662d2be4d474f0d9571908c7aacf26ffd6fd166>`__)
+- Speed up SDFWriter, around 28% faster due to removal of redundant
+  copies. -
+  (`f2a92f0 <https://github.com/Carlssonlab/MolSanitizer/commit/f2a92f08c0934d9242b1801c83f99488fd149ab3>`__)
+
+🧪 Testing
+~~~~~~~~~~
+
+- *(conformers)* Cover torsion setting, RMSD pruning, hydroxyl budget
+  and energy window -
+  (`0292e1a <https://github.com/Carlssonlab/MolSanitizer/commit/0292e1a53470c051d518a04661e25d2d9d57916b>`__)
+- *(packaging)* Give the wheel runner fixture the native RDKit
+  attributes -
+  (`8ce0f50 <https://github.com/Carlssonlab/MolSanitizer/commit/8ce0f506841380432479347fbb0350f53c26a046>`__)
+
+⚙️ Miscellaneous Tasks
+~~~~~~~~~~~~~~~~~~~~~~
+
+- *(packaging)* Build wheels against RDKit 2026.9.2 -
+  (`93d446c <https://github.com/Carlssonlab/MolSanitizer/commit/93d446c29dda0eccb97841ba42cf4e1960124f71>`__)
+- Refresh PR #109 -
+  (`33d26df <https://github.com/Carlssonlab/MolSanitizer/commit/33d26df618a352698a1caaba2d0701e7d33f085c>`__)
+- Ignore the local dev directory -
+  (`d79e3b6 <https://github.com/Carlssonlab/MolSanitizer/commit/d79e3b6529d8fab9df0bdd14e4fe2ef4fd58fc6e>`__)
+
 [0.8.0] - 2026-11-09
 --------------------
 
