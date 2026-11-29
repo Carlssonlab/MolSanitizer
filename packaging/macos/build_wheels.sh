@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Run natively on a Mac with Conda and Xcode Command Line Tools.
-# Apple Silicon produces arm64 wheels; an Intel Mac (or a macos-15-intel
-# runner) produces x86_64 wheels. Cross-architecture builds are not supported:
+# Apple Silicon produces arm64 wheels. An Intel Mac produces x86_64 wheels only
+# against RDKit <= 2025.9.x, because RDKit publishes no newer macOS x86_64
+# wheels; that target is unsupported. Cross-architecture builds are not supported:
 # every wheel is import-tested and run against the suite before acceptance.
 set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)

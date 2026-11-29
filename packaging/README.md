@@ -23,8 +23,9 @@ manylinux container for the wider `manylinux_2_28_x86_64` production target.
 
 - Linux x86_64: `linux/build_wheels.sh` (Docker).
 - Windows x64: [Windows instructions](windows/README.md).
-- macOS arm64 and x86_64: [macOS instructions](macos/README.md), or run
-  `bash packaging/macos/build_wheels.sh` on a native Mac of that architecture.
+- macOS arm64: [macOS instructions](macos/README.md), or run
+  `bash packaging/macos/build_wheels.sh` on an Apple Silicon Mac. Intel
+  (x86_64) Macs are not supported for RDKit 2026.x; see the macOS instructions.
 
 ## Shared build steps
 
