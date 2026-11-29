@@ -1,9 +1,14 @@
 # Local macOS wheels
 
-Run natively on the Mac whose architecture you are targeting: Apple Silicon
-produces arm64 wheels, an Intel Mac produces x86_64 wheels. Cross-architecture
-builds are not supported, because every wheel is import-tested and run against
-the suite before it is accepted. Needs native Conda for that architecture and
+Run natively on an Apple Silicon Mac, which produces arm64 wheels.
+Cross-architecture builds are not supported, because every wheel is
+import-tested and run against the suite before it is accepted.
+
+Intel (x86_64) Macs are no longer a supported target: RDKit publishes no
+macOS x86_64 wheels after 2025.9.3, and each MolSanitizer wheel requires the
+exact RDKit release it was built against. The scripts still accept x86_64, but
+only an RDKit 2025.9.x SDK can build there, and the project does not publish or
+test that combination. Needs native Conda for that architecture and
 Apple's Xcode Command Line Tools (`xcode-select --install`). Network access is needed for the SDK,
 standalone CPython interpreters, and Python packages.
 

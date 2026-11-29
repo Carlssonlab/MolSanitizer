@@ -106,6 +106,7 @@ All notable changes to this project will be documented in this file.
   (`93d446c <https://github.com/Carlssonlab/MolSanitizer/commit/93d446c29dda0eccb97841ba42cf4e1960124f71>`__)
 - Refresh PR #109 -
   (`33d26df <https://github.com/Carlssonlab/MolSanitizer/commit/33d26df618a352698a1caaba2d0701e7d33f085c>`__)
+- No longer support Mac x86 due to no RDKit builds (`e3f346f <https://github.com/Carlssonlab/MolSanitizer/pull/118/changes/e3f346f8daa42651e595d2979b41e7f620c1fb19>`__)
 
 [0.8.0] - 2026-11-09
 --------------------
