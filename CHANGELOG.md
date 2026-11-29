@@ -14,20 +14,17 @@ All notable changes to this project will be documented in this file.
 
 ### 🐛 Bug Fixes
 
-- *(batch)* Keep a batch's own memory request on --retry - ([5049fe8](https://github.com/Carlssonlab/MolSanitizer/commit/5049fe8e747ce21f4c61c7eee34174ac7e2cd4aa))
-- *(batch)* Address re-review of --retry and the large 3D prompt - ([759401c](https://github.com/Carlssonlab/MolSanitizer/commit/759401ca6ccb86c897b89f48fa8a33feb9655b87))
 - *(conformers)* Restore a db2.tgz left truncated by a killed job - ([b819e59](https://github.com/Carlssonlab/MolSanitizer/commit/b819e5907feabe82e397ac309eb10037ff26c515))
 - *(conformers)* Keep embedding timeouts reliable on a loaded machine - ([69fb1c1](https://github.com/Carlssonlab/MolSanitizer/commit/69fb1c19f462af7e09492b2180e8ab1409decc9d))
 - *(conformers)* Fill hydroxyl budget from the cores actually found - ([68d7fd2](https://github.com/Carlssonlab/MolSanitizer/commit/68d7fd2c36b51ad63b3e610534639af330cc8676))
 - *(conformers)* Correct sampling budgets and energy filtering - ([6273d16](https://github.com/Carlssonlab/MolSanitizer/commit/6273d168f757ecc0d9b616d16b2fd3417fa8cb5d))
 - *(neutralizer)* Bound the rule loop, handle None input, extend fragment tests - ([67a8762](https://github.com/Carlssonlab/MolSanitizer/commit/67a876202716a981dda032cc20a300315a44d5b5))
 - *(neutralizer)* Fragment preservation during neutralization reactions. The same as issue #75 - ([be130bc](https://github.com/Carlssonlab/MolSanitizer/commit/be130bc6e79f4967a796ca0e650407c0a1c40b4f))
-- *(packaging)* Leave ChemDraw support out of the RDKit SDK - ([548f2d2](https://github.com/Carlssonlab/MolSanitizer/commit/548f2d2aca97e58a18ec6d2f360ec4c301828c56))
-- *(stereoisomers)* Require RDKit >= 2026.09 to build and address review - ([eb37ae5](https://github.com/Carlssonlab/MolSanitizer/commit/eb37ae51684c646be8cef585617b413dd7d4b7b7))
 - Share --numconfs over ring conformations instead of flooring at one - ([b848a88](https://github.com/Carlssonlab/MolSanitizer/commit/b848a88ecbd3ab0a33704169365d110061192f8c))
 - Sample at least one conformer per ring conformation - ([9e56fd7](https://github.com/Carlssonlab/MolSanitizer/commit/9e56fd70601c9987b5c18028c67dde8380861b67))
 - Fix argument_config.yaml template and docs: protlib/taulib keys, add saltlib - ([25f291a](https://github.com/Carlssonlab/MolSanitizer/commit/25f291abdf0f788be41025176f43107bad720166))
 - Fixing typos in the salt_remover.txt - ([1b45e4f](https://github.com/Carlssonlab/MolSanitizer/commit/1b45e4ff0db691efdd57ca516074da7ab898a3b6))
+- *(ionizer)* Correcting diazine-2/4-ones deprotonation rule - ([PR98](https://github.com/Carlssonlab/MolSanitizer/pull/98))
 - Reach the conformer fallbacks when the ring sampler raises - ([d826f06](https://github.com/Carlssonlab/MolSanitizer/commit/d826f06fee8059f116f6b6904bb5f30afb45aa0c))
 
 ### 🚜 Refactor
@@ -57,7 +54,6 @@ All notable changes to this project will be documented in this file.
 ### ⚙️ Miscellaneous Tasks
 
 - *(packaging)* Build wheels against RDKit 2026.9.2 - ([93d446c](https://github.com/Carlssonlab/MolSanitizer/commit/93d446c29dda0eccb97841ba42cf4e1960124f71))
-- Refresh PR #109 - ([33d26df](https://github.com/Carlssonlab/MolSanitizer/commit/33d26df618a352698a1caaba2d0701e7d33f085c))
 - Ignore the local dev directory - ([d79e3b6](https://github.com/Carlssonlab/MolSanitizer/commit/d79e3b6529d8fab9df0bdd14e4fe2ef4fd58fc6e))
 
 ## [0.8.0] - 2026-11-09
