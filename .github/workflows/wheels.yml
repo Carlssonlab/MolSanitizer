@@ -68,7 +68,7 @@ jobs:
                   {"key":"linux-aarch64","arch":"aarch64","runner":"ubuntu-24.04-arm","image":"quay.io/pypa/manylinux_2_28_aarch64"}]'
           macos='[{"key":"macos-arm64","arch":"arm64","runner":"macos-15"}]'
           windows='[{"key":"windows-x64","runner":"windows-latest"}]'
-          pythons='["3.10","3.11","3.12","3.13","3.14"]'
+          pythons='["3.10","3.11","3.12","3.13","3.14","3.15"]'
           if [ "$CHEAP" = true ]; then
             linux=$(jq -c '[.[0]]' <<<"$linux")
             macos='[]'
