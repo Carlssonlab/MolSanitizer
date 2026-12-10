@@ -170,6 +170,26 @@ with ``--mem`` keeps its own memory request unless ``--mem`` is given again. Add
 the ``sbatch`` command without submitting it. In whole-node batches a retried array task skips
 the jobs that already succeeded.
 
+A retried job continues where it stopped instead of starting again. A job reads
+its input in chunks of 10,000 molecules and, after each chunk, records in its
+lock file how many chunks are done and how long its ``_clean``, ``_rejected``
+and ``_metal_error`` files were at that point. On a retry the files are cut back
+to those lengths, which removes what the interrupted chunk had written, and the
+finished chunks are skipped. A large 2D job that hit its time limit therefore
+needs only the time for the molecules it had not reached yet.
+
+Lock files of batches created before this existed are empty. For those, the
+restart point is worked out from the outputs: the last molecule in the
+``_clean`` file is looked up in the job's input, its chunk and everything after
+it are processed again, and the lines they had written are removed from the
+outputs. If that molecule cannot be traced to one place in the input (for
+example because IDs occur more than once), the job starts from the beginning,
+as before, with a warning in its log. ``--retry`` adds the option that enables
+this to the directory's ``submit_msani.sh`` (it prints a line when it does), but
+only when the ``msani`` that script runs supports it; otherwise retried jobs
+start from their first molecule. 3D jobs additionally skip the molecules
+already in their ``db2.tgz`` or ``oeb.lib`` archives, as before.
+
 To resubmit by hand instead, inspect the SLURM task logs and scheduler state to
 identify failed array task IDs and resubmit only those tasks from the batch
 directory, for example:
