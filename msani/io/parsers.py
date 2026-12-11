@@ -572,7 +572,16 @@ def parseArguments(args = None, batch_mode = False):
         action='help', 
         help='Show advanced help message with additional options')
     misc_group.add_argument(
-        '--timing', 
+        '--resume',
+        type=str,
+        default=None,
+        metavar='PROGRESS_FILE',
+        help=('Record progress in this file after each chunk of input and, if it already '
+              'holds progress, continue from there instead of starting again. Used by '
+              'msani_batch with the job lock files; needs exactly one input file.')
+             if show_advanced_help else argparse.SUPPRESS)
+    misc_group.add_argument(
+        '--timing',
         action='store_true', 
         help=argparse.SUPPRESS)
     misc_group.add_argument(
@@ -651,7 +660,8 @@ def parseArguments(args = None, batch_mode = False):
             help='Resubmit the unfinished jobs (remaining .lock files) of folders created by msani_batch.\n'
                  'Jobs still queued or running in SLURM are left alone. The jobs keep their original\n'
                  'settings; only --projectName, --partition, --timelimit, --mem and --max_jobs can be\n'
-                 'changed. Add --test for a dry run')
+                 'changed. Retried jobs continue where they stopped instead of starting again.\n'
+                 'Add --test for a dry run')
         batch_group.add_argument(
             '--yes', '-y',
             action='store_true',

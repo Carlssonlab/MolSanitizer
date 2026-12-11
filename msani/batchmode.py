@@ -83,7 +83,7 @@ trap 'rm -rf "$task_dir"' EXIT
 
 dd if=input.data of="$smiles_file" iflag=skip_bytes,count_bytes \\
    skip="$start_offset" count="$byte_count" status=none
-MSANI_PATH -i "$smiles_file" -j 1'''
+MSANI_PATH -i "$smiles_file" -j 1 --resume "${log_prefix}.lock"'''
 
 slurm_script_whole_node='''
 offsets=( $(cat input.offsets) )
@@ -117,7 +117,7 @@ run_chunk() {
     smiles_file="${task_dir}/${log_prefix}.smi"
     dd if=input.data of="$smiles_file" iflag=skip_bytes,count_bytes \\
        skip="$start_offset" count="$byte_count" status=none
-    MSANI_PATH -i "$smiles_file" -j 1'''
+    MSANI_PATH -i "$smiles_file" -j 1 --resume "${log_prefix}.lock"'''
 
 cleanup_script ="""
 task_count=$(ls *.lock 2>/dev/null | wc -l)
@@ -556,7 +556,7 @@ def parse_flags_single_job(args: dict, parser):
         str: The flags for a single job
     """
     flags = []
-    omitted_args = ["input_files", "input_list", "config", "smiles", "proj_name", "timelimit", "lines", "max_jobs", "help", "whole_node", "whole_node_cores", "partition", "mem", "metal_error_file", "retry", "yes"]
+    omitted_args = ["input_files", "input_list", "config", "smiles", "proj_name", "timelimit", "lines", "max_jobs", "help", "whole_node", "whole_node_cores", "partition", "mem", "metal_error_file", "retry", "yes", "resume"]
     # Load the config file to see if the defaults are really the defaults by intention or already set
     # by the config file
     config_defaults = {}
@@ -953,6 +953,55 @@ def active_array_tasks(batch_dir):
     return active
 
 
+# The msani call of a job script, and the option that lets a job continue
+# where an earlier attempt stopped (it keeps its progress in the lock file).
+MSANI_CALL = '-i "$smiles_file" -j 1'
+RESUME_OPTION = ' --resume "${log_prefix}.lock"'
+
+
+def msani_supports_resume(msani_path):
+    """Whether the msani a batch script runs knows the --resume option."""
+    try:
+        result = subprocess.run([msani_path, '--help_advanced'], stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, text=True, timeout=300)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return '--resume' in result.stdout
+
+
+def add_resume_to_script(script, dry_run=False):
+    """Let the jobs of an older batch script continue where they stopped.
+
+    Scripts written before --resume existed start every retried job from its
+    first molecule. The option is added to the msani call when the msani the
+    script runs supports it. Returns True when the retried jobs will resume.
+    """
+    text = script.read_text()
+    if RESUME_OPTION.strip() in text:
+        return True
+    call = next((line for line in text.splitlines() if MSANI_CALL in line), None)
+    if call is None:
+        print("  This batch script is too old to continue jobs where they stopped; "
+              "retried jobs start from their first molecule.")
+        return False
+    msani_path = call.split()[0]
+    if not msani_supports_resume(msani_path):
+        print(f"  {msani_path}, which this batch runs, cannot continue jobs where they "
+              "stopped; retried jobs start from their first molecule. Update that "
+              "installation to MolSanitizer with --resume support to continue them instead.")
+        return False
+    if dry_run:
+        print(f"  {script.name} would be updated so retried jobs continue where they stopped.")
+        return True
+    updated = text.replace(MSANI_CALL, MSANI_CALL + RESUME_OPTION)
+    temporary = script.with_name(script.name + '.tmp')
+    temporary.write_text(updated)
+    shutil.copymode(script, temporary)
+    os.replace(temporary, script)
+    print(f"  Updated {script.name} so retried jobs continue where they stopped.")
+    return True
+
+
 def retry_batch_dir(batch_dir, args, explicit=frozenset()):
     """Resubmit the jobs of one batch folder that still hold a lock file.
 
@@ -1015,6 +1064,8 @@ def retry_batch_dir(batch_dir, args, explicit=frozenset()):
     if not to_submit:
         print("  Nothing to retry.\n")
         return 0
+
+    add_resume_to_script(script, dry_run=args.test)
 
     command = ['sbatch', f'--array={_array_spec(to_submit)}%{args.max_jobs}']
     # The folder's script keeps its original settings. Options given on this

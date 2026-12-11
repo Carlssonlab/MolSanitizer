@@ -67,7 +67,7 @@ def log_execution_time(start_time, is_test):
         else:
             print(f"MolSanitizer took {elapsed_time:.2f} seconds to complete.")
 
-def get_output_files(args, input_file_path):
+def get_output_files(args, input_file_path, remove_existing=True):
     if args.prefix:
         output_file = f"{args.prefix}_clean.txt"
         rejected_file = f"{args.prefix}_rejected.txt"
@@ -75,7 +75,7 @@ def get_output_files(args, input_file_path):
         output_file = pathlib.Path(f"{input_file_path.stem}_clean{input_file_path.suffix}")
         rejected_file = pathlib.Path(f"{input_file_path.stem}_rejected{input_file_path.suffix}")
 
-    if os.path.exists(output_file):
+    if remove_existing and os.path.exists(output_file):
         os.remove(output_file)
 
     return output_file, rejected_file
@@ -131,24 +131,52 @@ def process_files(processor: Msani, args):
     if args.standardize:
         logger.warning('standardize predictor format preparation selected. Will skip all other flags and only standardize the molecules using RDKit default functions.')
 
+    progress_file = getattr(args, 'resume', None)
+    if progress_file and len(args.input_files) != 1:
+        logger.error('--resume needs exactly one input file.')
+        sys.exit(2)
+
     metal_error_files = set()
     for input_file in args.input_files:
         input_file_path = pathlib.Path(input_file)
         logger.info(f'Processing: {input_file}')
 
-        output_file, rejected_file = get_output_files(args, input_file_path)
-        if os.path.exists(rejected_file): os.remove(rejected_file)
+        output_file, rejected_file = get_output_files(
+            args, input_file_path, remove_existing=not progress_file)
         metal_error_file = get_metal_error_file(args, input_file_path)
-        # Clear a stale file once per run, so inputs sharing a name all append.
-        if metal_error_file not in metal_error_files:
-            metal_error_file.unlink(missing_ok=True)
-            metal_error_files.add(metal_error_file)
+        outputs = [output_file, rejected_file, metal_error_file]
+        if progress_file:
+            from msani.io import resume
+
+            def read_chunks():
+                with read_input_file(input_file, args.extended, args.synthon) as chunks:
+                    offset = 0
+                    for chunk in chunks:
+                        validate_input_chunk(chunk, input_file, offset)
+                        offset += len(chunk)
+                        yield chunk
+
+            chunks_done = resume.prepare(progress_file, input_file, outputs,
+                                         READ_CHUNK_SIZE, read_chunks)
+        else:
+            chunks_done = 0
+            if os.path.exists(rejected_file): os.remove(rejected_file)
+            # Clear a stale file once per run, so inputs sharing a name all append.
+            if metal_error_file not in metal_error_files:
+                metal_error_file.unlink(missing_ok=True)
+        metal_error_files.add(metal_error_file)
         
         with read_input_file(input_file, args.extended, args.synthon) as df_input:
             record_offset = 0
+            processed = 0
             for step, chunk in enumerate(df_input, start=1):
+                if step <= chunks_done:
+                    # Finished by the interrupted run; its output is kept.
+                    record_offset += len(chunk)
+                    continue
                 validate_input_chunk(chunk, input_file, record_offset)
                 record_offset += len(chunk)
+                processed += 1
                 new_start_time = time.time()
                 chunk = apply_processes(chunk, processor, rejected_file, metal_error_file)
                 if not chunk.empty:
@@ -171,14 +199,18 @@ def process_files(processor: Msani, args):
                     from msani.conformers import conformers
                     conformers.gen_conf_chunk(chunk, args, input_file_path.stem)
 
+                if progress_file:
+                    resume.write_progress(progress_file, step, READ_CHUNK_SIZE,
+                                          os.path.getsize(input_file), outputs)
+
                 if not args.test:
-                    if step == 1:
+                    if processed == 1:
                         time_step1 = time.time()-new_start_time
                     # Only log time for step 1 if there are more than 1 chunk, otherwise it will be logged in the whole program level
-                    if step == 2:
-                        log_step_time(time_step1, 1)
-                        log_step_time(time.time()-new_start_time, 2)
-                    elif step > 2:
+                    if processed == 2:
+                        log_step_time(time_step1, step - 1)
+                        log_step_time(time.time()-new_start_time, step)
+                    elif processed > 2:
                         log_step_time(time.time()-new_start_time, step)
 
 
