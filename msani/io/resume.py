@@ -155,7 +155,9 @@ def _candidates(identifier):
 
 
 def _line_id(line):
-    fields = next(csv.reader([line.decode('utf-8', errors='replace')],
+    # Output written on Windows ends its lines with \r\n.
+    text = line.rstrip(b'\r').decode('utf-8', errors='replace')
+    fields = next(csv.reader([text],
                              delimiter=' ', quotechar='"'), [])
     if len(fields) < 2 or not fields[1]:
         raise ResumeError(f'cannot read the ID of output line {line[:80]!r}')

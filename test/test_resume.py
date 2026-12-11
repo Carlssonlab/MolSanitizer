@@ -83,7 +83,7 @@ class TestResume(unittest.TestCase):
 
     def test_reference_has_rejections_and_suffixes(self):
         self.assertIn(b'ha', self.reference['rejected'])
-        self.assertRegex(self.reference['clean'].decode(), r' \S+\.1\n')
+        self.assertRegex(self.reference['clean'].decode(), r' \S+\.1\r?\n')
 
     def test_progress_record(self):
         lock = self.directory / 'in0042.lock'
@@ -142,6 +142,10 @@ class TestResume(unittest.TestCase):
             self.run_msani('run', lock)
         self.assertEqual(len(self.calls), 15)
 
+    def test_windows_line_endings(self):
+        self.assertEqual(resume._line_id(b'CCO ZINC1.2\r'), 'ZINC1.2')
+        self.assertEqual(resume._line_id(b'CCO "ZINC 1" ha25\r'), 'ZINC 1')
+
     def test_needs_one_input_file(self):
         args = self.arguments('run', self.directory / 'x.lock')
         args.input_files = [str(self.input), str(self.input)]
@@ -177,7 +181,8 @@ class TestRetryAddsResume(unittest.TestCase):
         self.assertIn(
             '-i "$smiles_file" -j 1 --resume "${log_prefix}.lock" --stereoisomers',
             self.script.read_text())
-        self.assertEqual(self.script.stat().st_mode & 0o777, 0o750)
+        if os.name != 'nt':  # Windows keeps no Unix permission bits
+            self.assertEqual(self.script.stat().st_mode & 0o777, 0o750)
         self.assertIn('Updated submit_msani.sh', output)
         # A second retry leaves it as it is.
         result, _, check = self.add(True)
